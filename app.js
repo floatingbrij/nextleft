@@ -18,7 +18,7 @@ const cfg = { view: 0, zoom: 1, north: false, day: false, autoZoom: true, demo: 
 let gone = 150;           // metres ridden
 let menu = false, selected = 0;
 let test = 0;             // colours left in the screen test
-let last = 0, seen = true, lastCorner = 0, lastKey = '';
+let last = 0, seen = true, lastCorner = 0;
 const reveal = new Spring(0, () => draw(), { stiffness: 210, damping: 29 });
 const bar = new Spring(0, () => draw(), { stiffness: 520, damping: 40 });
 
@@ -63,7 +63,6 @@ function draw() {
   if (test) return paint({ fill: ['#f00', '#0f0', '#00f', '#fff', '#000'][5 - test] });
   const at = Math.min(gone, total), share = Math.min(.9999, at / total), corner = along(share).i + 1, turn = turnAt(corner), dist = Math.max(0, Math.round(ends[corner - 1] - at)), street = streets[corner];
   steer(corner, dist);
-  packet(turn, dist, street);
   paint({ turn, dist, street, share, speed: gone > total || !cfg.demo ? 0 : speed, left: Math.round(total - at), view: VIEWS[cfg.view], day: cfg.day, north: cfg.north, metres: ZOOMS[cfg.zoom][0], autoZoom: cfg.autoZoom, status: cfg.demo ? undefined : 'Paused', menu: rows(), menuShare: Math.max(0, Math.min(1, reveal.value)), selected: bar.value });
 }
 function steer(corner, dist) {
@@ -73,25 +72,6 @@ function steer(corner, dist) {
   } else if (dist < 14 && !lean.target && bend(corner)) lean.to(-Math.sign(bend(corner)) * 1.6); // a bike dips the other way first
 }
 
-/* ---- The Bluetooth message for what the screen shows. A new street gets the full show; a new distance just changes. ---- */
-let lastStreet = '';
-function packet(turn, dist, street) {
-  const key = turn + dist; if (key === lastKey) return; lastKey = key;
-  const hex = (n) => n.toString(16).padStart(2, '0').toUpperCase(), [code, name] = TURNS[turn];
-  $('b-dist').textContent = `${hex(dist & 255)} ${hex(dist >> 8)}`; $('t-dist').textContent = `${dist} ${dist === 1 ? 'metre' : 'metres'}`;
-  if (street === lastStreet) return;
-  lastStreet = street;
-  const bytes = [...new TextEncoder().encode(street)];
-  $('b-turn').textContent = hex(code); $('t-turn').textContent = name; $('t-street').textContent = street; $('size').textContent = 3 + bytes.length;
-  $('b-street').replaceChildren(...bytes.flatMap((b) => [Object.assign(document.createElement('span'), { textContent: hex(b) }), ' ']));
-  if (watched.has($('packet'))) send();
-}
-function send() {
-  const point = (t) => { const u = 1 - t; return `translate(${u * u * 62 + 2 * u * t * 180 + t * t * 298}px, ${u * u * 74 - 2 * u * t * 46 + t * t * 74}px)`; };
-  play($('message'), Array.from({ length: 17 }, (_, i) => ({ opacity: 1, transform: point(i / 16) })), { duration: 460, easing: 'cubic-bezier(.65,0,.35,1)' });
-  play($('receiver'), [{ transform: 'none' }, { transform: 'scale(1.07,.9)', offset: .3 }, { transform: 'scale(.97,1.04)', offset: .65 }, { transform: 'none' }], { duration: 320, delay: 430 });
-  [$('b-turn'), $('b-dist'), ...$('b-street').querySelectorAll('span')].forEach((n, i) => play(n, [{ opacity: 0, transform: 'translateY(-14px)' }, { opacity: 1, transform: 'none' }], { duration: 220, delay: 400 + i * 32, easing: 'cubic-bezier(.16,1,.3,1)', fill: 'backwards' }));
-}
 function screenTest() { test = 5; const step = () => { draw(); if (test) { test--; setTimeout(step, 500); } }; step(); }
 function frame(now) {
   if (seen && !document.hidden) { const dt = Math.min(.3, (now - (last || now)) / 1000); if (cfg.demo && !calm.matches) { gone += speed / 3.6 * dt; if (gone > total + 60) { gone = 0; lastCorner = 0; } } draw(); }
@@ -112,21 +92,32 @@ key.addEventListener('keydown', (e) => { if (e.key === ' ' || e.key === 'Enter')
 key.addEventListener('keyup', (e) => { if (e.key === ' ' || e.key === 'Enter') up(true); }); key.addEventListener('blur', () => up(false));
 key.addEventListener('click', (e) => { if (e.detail === 0 && !e.pointerType) tap(); }); // assistive tech sends a click with no press
 
-/* ---- The sign's arrow crouches, rises, then shoots left past its mark. Once a visit. ---- */
+/* ---- The logo's arrow pulls back, then shoots left past its mark. Once a visit. ---- */
 if (!sessionStorage.getItem('arrow')) {
   sessionStorage.setItem('arrow', '1');
-  const glide = 'cubic-bezier(.65,0,.35,1)';
-  play($('arrow'), [{ transform: 'translateY(0) scaleY(1)' }, { transform: 'translateY(6px) scaleY(.9)', offset: .22 }, { transform: 'none', offset: .6 }, { transform: 'none' }], { duration: 760, easing: glide });
-  play($('arrow').querySelector('.shaft'), [{ strokeDasharray: '1 1', strokeDashoffset: .72 }, { strokeDasharray: '1 1', strokeDashoffset: .78, offset: .22 }, { strokeDasharray: '1 1', strokeDashoffset: 0 }], { duration: 560, easing: glide });
-  play($('arrow').querySelector('.head'), [{ opacity: 0, transform: 'translateX(70px) scaleX(.5)' }, { opacity: 1, transform: 'translateX(-20px) scaleX(1.2)', offset: .55 }, { opacity: 1, transform: 'none' }], { duration: 420, delay: 430, easing: 'cubic-bezier(.3,.7,.3,1)', fill: 'backwards' });
+  play(document.querySelector('.bar .logo svg'), [{ transform: 'none' }, { transform: 'translateX(5px) scaleX(.9)', offset: .3 }, { transform: 'translateX(-9px) scaleX(1.14)', offset: .6 }, { transform: 'none' }], { duration: 620, delay: 300, easing: 'cubic-bezier(.65,0,.35,1)' });
 }
 
-/* ---- Reading order for the three rules, and the pin that ends the trip. ---- */
-const rules = document.querySelector('.rules ul'), pin = $('pin');
-rules.classList.add('waiting'); pin.classList.add('waiting');
-onArrive(rules, () => { rules.classList.remove('waiting'); [...rules.children].forEach((n, i) => play(n, [{ opacity: 0, translate: '-18px 0' }, { opacity: 1, translate: '0 0' }], { duration: 380, delay: i * 90, easing: 'cubic-bezier(.16,1,.3,1)', fill: 'backwards' })); }, .25);
-onArrive($('end'), () => { pin.classList.remove('waiting'); play(pin, [{ opacity: 0, transform: 'translateY(-150px) scale(.9,1.15)', easing: 'cubic-bezier(.6,0,.9,.4)' }, { opacity: 1, transform: 'scale(1.3,.68)', offset: .5 }, { transform: 'translateY(-16px) scale(.92,1.1)', offset: .7 }, { transform: 'scale(1.06,.95)', offset: .87 }, { transform: 'none' }], { duration: 720 }); }, .5);
+/* ---- Sharing a place: it leaves the phone on an arc and lands on the display. ---- */
+const point = (t) => { const u = 1 - t; return `translate(${u * u * 62 + 2 * u * t * 180 + t * t * 298}px, ${u * u * 74 - 2 * u * t * 46 + t * t * 74}px)`; };
+let flight = null;
+function share(from) {
+  flight?.cancel();
+  $('sent').textContent = `Marina Beach, shared from ${from}.`;
+  play($('sender'), [{ transform: 'none' }, { transform: 'scale(1.05,.93)', offset: .4 }, { transform: 'none' }], { duration: 240 });
+  flight = play($('message'), Array.from({ length: 17 }, (_, i) => ({ opacity: 1, transform: point(i / 16) })), { duration: 520, delay: 90, easing: 'cubic-bezier(.65,0,.35,1)' });
+  play($('receiver'), [{ transform: 'none' }, { transform: 'scale(1.07,.9)', offset: .3 }, { transform: 'scale(.97,1.04)', offset: .65 }, { transform: 'none' }], { duration: 320, delay: 590 });
+}
+for (const b of document.querySelectorAll('.apps button')) b.addEventListener('click', () => share(b.dataset.app));
 
-const watched = new Set(), eye = new IntersectionObserver((es) => { for (const e of es) { const fresh = e.isIntersecting && !watched.has(e.target); watched[e.isIntersecting ? 'add' : 'delete'](e.target); if (fresh && e.target.id === 'packet') send(); } seen = watched.size > 0; }, { threshold: .2 });
-eye.observe($('screen')); eye.observe($('packet'));
+/* ---- Steps and rules arrive in reading order, and a pin ends the trip. ---- */
+const pin = $('pin');
+for (const list of [$('steps'), $('rules')]) {
+  list.classList.add('waiting');
+  onArrive(list, () => { list.classList.remove('waiting'); [...list.children].forEach((n, i) => play(n, [{ opacity: 0, translate: '-18px 0' }, { opacity: 1, translate: '0 0' }], { duration: 380, delay: i * 90, easing: 'cubic-bezier(.16,1,.3,1)', fill: 'backwards' })); }, .2);
+}
+pin.classList.add('waiting');
+onArrive(pin, () => { pin.classList.remove('waiting'); play(pin, [{ opacity: 0, transform: 'translateY(-150px) scale(.9,1.15)', easing: 'cubic-bezier(.6,0,.9,.4)' }, { opacity: 1, transform: 'scale(1.3,.68)', offset: .5 }, { transform: 'translateY(-16px) scale(.92,1.1)', offset: .7 }, { transform: 'scale(1.06,.95)', offset: .87 }, { transform: 'none' }], { duration: 720 }); }, .5);
+
+new IntersectionObserver(([e]) => { seen = e.isIntersecting; }).observe($('bezel')); // the ride rests while nobody can see it
 draw(); requestAnimationFrame(frame);
