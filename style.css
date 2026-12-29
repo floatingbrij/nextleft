@@ -1,0 +1,29 @@
+:root { --sign: #00603f; --sign-deep: #004a31; --paint: #ffcf24; --tar: #1f2326; --kerb: #59646a; --white: #fff;
+  font: 400 1.125rem/1.55 Overpass, "Helvetica Neue", Arial, sans-serif; color: var(--tar); background: var(--white); }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+body, h1, h2, h3, p, ul, dl, dd { margin: 0; padding: 0; } ul { list-style: none; } body { overflow-x: clip; }
+h1, h2, h3 { font-weight: 800; line-height: 1.08; letter-spacing: -.025em; text-wrap: balance; } h2 { font-size: clamp(2rem, 4vw, 3.3rem); max-width: 18ch; }
+a { color: inherit; text-underline-offset: .2em; } :focus-visible { outline: 4px solid var(--tar); outline-offset: 4px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.skip { position: absolute; left: 20px; top: -90px; z-index: 9; background: var(--paint); padding: 12px 18px; } .skip:focus { top: 20px; }
+
+/* A direction sign, with the display mounted on its edge. */
+header { background: var(--sign); color: var(--white); padding: clamp(12px, 1.6vw, 22px); display: grid; grid-template-columns: minmax(0, 1fr) auto; }
+.sign { grid-area: 1 / 1 / 2 / 3; border: clamp(4px, .5vw, 7px) solid var(--white); border-radius: clamp(20px, 2.6vw, 38px); min-height: min(860px, calc(100svh - 44px)); padding: clamp(28px, 5vw, 76px); padding-right: calc(clamp(300px, 27vw, 380px) + 110px); display: grid; align-content: center; justify-items: start; gap: 26px; }
+.arrow { width: clamp(90px, 14vw, 200px); } h1 { font-size: clamp(3.4rem, 9.6vw, 9.4rem); letter-spacing: -.05em; line-height: .95; } .sign p { font-size: clamp(1.15rem, 1.7vw, 1.5rem); line-height: 1.4; max-width: 34ch; font-weight: 700; }
+.device { grid-area: 1 / 2; align-self: center; width: clamp(300px, 27vw, 380px); margin-right: clamp(30px, 5vw, 90px); display: grid; gap: 18px; text-align: center; } .device p { text-wrap: balance; }
+.bezel { background: var(--tar); border-radius: 30px; padding: 16px 16px 14px; display: grid; justify-items: center; gap: 14px; box-shadow: 0 0 0 5px var(--sign-deep); }
+canvas { display: block; width: 100%; aspect-ratio: 3 / 4; border-radius: 10px; background: #000; }
+#key { width: 64px; height: 64px; border-radius: 50%; border: 6px solid #4a5257; background: var(--paint); cursor: pointer; touch-action: none; user-select: none; -webkit-user-select: none; position: relative; } #key:hover { background: #ffdc5c; } #key.down { scale: .92; background: #e0b100; } header :focus-visible { outline-color: var(--white); }
+
+section { padding: clamp(70px, 9vw, 130px) clamp(24px, 7vw, 110px); }
+.packet { background: var(--paint); } .wide { margin-top: 20px; max-width: 62ch; }
+.packet dl { display: grid; grid-template-columns: auto auto 1fr; gap: 24px clamp(36px, 6vw, 90px); margin-top: 46px; } .packet dt { font-weight: 700; } .bytes { font-weight: 800; font-size: clamp(1.9rem, 4vw, 3.5rem); line-height: 1.15; letter-spacing: -.01em; font-variant-numeric: tabular-nums; } .packet dl > div:nth-child(2) { min-width: 5.2em; } .long .bytes { min-height: 2.3em; }
+.rules ul { display: grid; grid-template-columns: repeat(3, 1fr); gap: 50px; margin-top: 44px; } h3 { font-size: 1.45rem; margin-bottom: 10px; } .rules p, .made p { color: var(--kerb); }
+.made { display: grid; grid-template-columns: 1fr 1.35fr; gap: 60px; padding-top: 0; } .made p { margin-top: 18px; max-width: 42ch; } table { border-collapse: collapse; width: 100%; text-align: left; } th, td { padding: 14px 20px 14px 0; border-bottom: 2px solid #dfe4e6; vertical-align: top; } th { font-weight: 800; white-space: nowrap; }
+footer { background: var(--sign); color: var(--white); padding: 44px clamp(24px, 7vw, 110px); display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 22px; } .mail { background: var(--white); color: var(--sign); font-weight: 800; padding: 16px 24px 13px; border-radius: 10px; text-decoration: none; } .mail:hover { background: var(--paint); color: var(--tar); }
+
+@media (max-width: 900px) {
+  header { grid-template-columns: minmax(0, 1fr); gap: 0; } .sign { grid-area: auto; min-height: 0; padding: 34px 26px; gap: 18px; } .device { grid-area: auto; justify-self: center; margin: 24px 0 20px; width: min(290px, 78vw); }
+  .rules ul, .made { grid-template-columns: 1fr; gap: 34px; } .packet dl { grid-template-columns: auto 1fr; } .packet .long { grid-column: 1 / -1; }
+}

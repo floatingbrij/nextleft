@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Nextleft: a navigation display for a motorcycle</title>
+<meta name="description" content="A two-inch handlebar display that shows the next turn. An ESP32, firmware in C++ and an iPhone app in Swift.">
+<meta property="og:title" content="Nextleft">
+<meta property="og:description" content="A two-inch handlebar display that shows a motorcyclist the next turn.">
+<meta property="og:url" content="https://nextleft.floatingbrij.com/">
+<link rel="canonical" href="https://nextleft.floatingbrij.com/">
+<meta name="theme-color" content="#00603f">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2300603f'/%3E%3Cpath d='M22 27V15q0-4-4-4h-7' fill='none' stroke='%23fff' stroke-width='4.500' stroke-linecap='round'/%3E%3Cpath d='M12 4L4 11l8 7z' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;700;800&display=swap">
+<link rel="stylesheet" href="style.css">
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<a class="skip" href="#packet">Skip the display</a>
+<header>
+  <div class="sign">
+    <svg class="arrow" viewBox="0 0 176 238" aria-hidden="true"><path d="M150 214V106Q150 68 112 68H78" fill="none" stroke="currentColor" stroke-width="42" stroke-linecap="round"/><path d="M84 6L8 68L84 130Z" fill="currentColor" stroke="currentColor" stroke-width="10" stroke-linejoin="round"/></svg>
+    <h1>Nextleft</h1>
+    <p>A small screen on my motorcycle's handlebar that shows the next turn, so my phone can stay in my pocket.</p>
+  </div>
+  <div class="device">
+    <div class="bezel"><canvas id="screen" role="img" aria-label="The display: an arrow for the next turn, the distance, the street name and a map"></canvas>
+      <button type="button" id="key" aria-describedby="how"><span class="sr">Display button</span></button></div>
+    <p id="how"><b>Tap</b> the button to change view. <b>Hold</b> it for settings.</p>
+    <p class="sr" id="said" role="status"></p>
+  </div>
+</header>
+<main>
+  <section class="packet" id="packet">
+    <h2>Each turn fits in a few bytes</h2>
+    <p class="wide">The iPhone app finds the route with Apple's MapKit and follows it by GPS. For each update it sends the display a short Bluetooth message. This is the one on the screen above right now, <span id="size">13</span> bytes long.</p>
+    <dl>
+      <div><dt>Turn</dt><dd class="bytes" id="b-turn">05</dd><dd id="t-turn">right</dd></div>
+      <div><dt>Distance</dt><dd class="bytes" id="b-dist">AA 00</dd><dd id="t-dist">170 metres</dd></div>
+      <div class="long"><dt>Street</dt><dd class="bytes" id="b-street">42 72 69 67 61 64 65</dd><dd id="t-street">Brigade Rd</dd></div>
+    </dl>
+  </section>
+  <section class="rules">
+    <h2>How it behaves on the road</h2>
+    <ul>
+      <li><h3>The last 60 metres turn amber</h3><p>The arrow and distance change colour, so a glance is enough to know the turn is close.</p></li>
+      <li><h3>Wrong turns get a new route</h3><p>After three GPS readings more than 70 metres off the route, the app plans again from where the bike is.</p></li>
+      <li><h3>The map zooms out with speed</h3><p>Faster riding shows more road ahead. Day and night themes cover sun and darkness.</p></li>
+    </ul>
+  </section>
+  <section class="made">
+    <div><h2>What it's made of</h2><p>The first version was an ESP32-CAM board with a 128 by 64 pixel screen that showed an arrow, a distance and a street. This is the second.</p></div>
+    <table>
+      <tbody>
+        <tr><th scope="row">Board</th><td>ESP32 DevKit</td></tr>
+        <tr><th scope="row">Screen</th><td>2.0 inch colour TFT, 240 by 320 pixels, ST7789</td></tr>
+        <tr><th scope="row">Firmware</th><td>C++ with LovyanGFX and NimBLE</td></tr>
+        <tr><th scope="row">Phone app</th><td>Swift, MapKit and Core Bluetooth</td></tr>
+        <tr><th scope="row">Controls</th><td>One button. A second is optional.</td></tr>
+        <tr><th scope="row">Screen wiring</th><td>SCL 18, SDA 23, CS 5, DC 4, RST 22, and 3.3 V</td></tr>
+      </tbody>
+    </table>
+  </section>
+</main>
+<footer><p>Designed and built by <a href="https://floatingbrij.com">Brijesharun Gurumurthy</a> in Chennai.</p><a class="mail" href="mailto:brijesharun@gmail.com?subject=Nextleft">Email me about Nextleft</a></footer>
+</body>
+</html>
