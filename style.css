@@ -1,6 +1,6 @@
 @font-face { font-family: Overpass; src: url(/fonts/overpass.woff2) format("woff2"); font-weight: 100 900; font-display: swap; }
 /* Nextleft: road-sign green, tarmac, and one signal yellow that always means "press" or "now". */
-:root { --brand: #00573b; --deep: #003a28; --ink: #1c2022; --soft: #4c565b; --line: #d9dfe0; --signal: #ffc61a; --signal-deep: #a87c00; --pick: #00573b; --pick-ink: #fff; --pick-line: #1f7456; --round: 10px; --track: -.03em; --logo-track: -.045em; --mark: .86em; --side: clamp(22px, 6vw, 100px); --tar: #1c2022; --paint: #ffc61a; --white: #fff;
+:root { --brand: #00573b; --deep: #003a28; --ink: #1c2022; --soft: #4c565b; --line: #d9dfe0; --signal: #ffc61a; --signal-deep: #a87c00; --pick: #00573b; --pick-ink: #fff; --pick-line: #1f7456; --round: 10px; --track: -.03em; --logo-track: -.045em; --mark: .86em; --side: max(clamp(22px, 6vw, 100px), env(safe-area-inset-left), env(safe-area-inset-right)); --tar: #1c2022; --paint: #ffc61a; --white: #fff;
   font: 400 1.125rem/1.55 Overpass, "Helvetica Neue", Arial, sans-serif; color: var(--ink); background: #fff; }
 /* ---- Shared by both brands: logo, bar, buttons, tables, questions, articles, footer. Each brand sets the variables. ---- */
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; } html { scroll-padding-top: 90px; }
@@ -22,8 +22,16 @@ footer { background: var(--deep); color: #fff; padding: 48px var(--side); } .foo
 .article > header { background: var(--brand); color: #fff; padding: clamp(40px, 6vw, 84px) var(--side) clamp(44px, 6vw, 80px); display: grid; gap: 18px; } .article h1 { font-size: clamp(2.7rem, 6vw, 5rem); } .article .lead { font-size: 1.3rem; line-height: 1.45; max-width: 52ch; }
 .cols { display: grid; grid-template-columns: 230px minmax(0, 760px); gap: 40px clamp(40px, 7vw, 110px); padding: 64px var(--side) 110px; } .cols nav ul { position: sticky; top: 30px; display: grid; } .cols nav a { display: block; text-decoration: none; padding: 9px 0; line-height: 1.3; } .cols nav a:hover { text-decoration: underline; }
 .text { display: grid; gap: 58px; } .text > section { min-width: 0; } .text h2 { font-size: 1.95rem; max-width: none; margin-bottom: 16px; } .text h3 { margin: 30px 0 8px; } .text p + p, .text .scroll + p, .text p + .scroll, .text ul + p, .text ol + p { margin-top: 16px; } .text ul, .text ol { padding-left: 1.3em; display: grid; gap: 10px; } .text ul { list-style: disc; } .text ol { list-style: decimal; } .text .scroll { margin-top: 18px; } .text th, .text td { padding: 13px 22px 13px 0; } code { font: 600 .92em/1.4 ui-monospace, Menlo, Consolas, monospace; overflow-wrap: anywhere; }
+.menu { display: none; }
+@media (max-width: 900px) { .bar { gap: 22px; } .bar > .links { flex-wrap: nowrap; gap: 20px; white-space: nowrap; } .bar > .cta { white-space: nowrap; } }
+@media (max-width: 750px) {
+  .bar { position: sticky; top: 0; z-index: 8; padding-block: 8px; min-height: 64px; justify-content: space-between; } .bar > .links, .bar > .cta { display: none; } .logo { font-size: 1.6rem; }
+  .menu { display: block; } .menu summary { list-style: none; display: grid; place-items: center; min-height: 48px; padding: 0 18px; font-size: 1.05rem; border-radius: var(--round); background: #ffffff1f; } .menu summary::-webkit-details-marker { display: none; } .menu[open] summary { background: #fff; color: var(--ink); }
+  .menu > div { position: absolute; inset: 100% 0 auto; display: grid; padding: 4px var(--side) 24px; background: var(--brand); box-shadow: 0 18px 24px -10px #0008; } .menu a:not(.cta) { padding: 14px 0; font-size: 1.2rem; font-weight: 700; text-decoration: none; border-bottom: 1px solid #ffffff2e; } .menu .cta { margin-top: 20px; }
+  #main > section { padding-block: 56px; } .scroll { margin-top: 26px; } .cols nav a, .foot .links a { padding: 11px 0; }
+  .article > header { padding-block: 30px 36px; gap: 12px; } .article h1 { font-size: 2.4rem; } .article .lead { font-size: 1.15rem; } .cols { padding-bottom: 64px; } .text { gap: 44px; }
+}
 @media (max-width: 860px) {
-  .bar { flex-wrap: wrap; padding-block: 12px; gap: 0 18px; } .bar .cta { display: none; } .bar .links { order: 3; width: 100%; margin: 0; gap: 0 22px; } .logo { font-size: 1.6rem; }
   .cols { grid-template-columns: minmax(0, 1fr); padding-top: 34px; } .cols nav { border-bottom: 2px solid var(--line); padding-bottom: 20px; }
   #main > .last { grid-template-columns: 1fr; gap: 24px; } .last .cta { width: 100%; }
   .vs, .vs tbody, .vs tr, .vs th, .vs td, .costs, .costs tbody, .costs tr, .costs th, .costs td { display: block; width: auto !important; } .vs thead, .costs thead { position: absolute; clip-path: inset(50%); } .vs tr, .costs tr { padding: 22px 0; border-bottom: 2px solid var(--line); } .vs th, .vs td, .costs th, .costs td { border: 0; padding: 0 0 8px; } .vs tbody th, .costs tbody th { font-size: 1.35rem; } .vs td::before { content: attr(data-label) ": "; font-weight: 800; color: var(--ink); } .vs td:last-child { padding: 12px 16px; border-radius: var(--round); margin-top: 6px; } .vs td:last-child::before { color: inherit; } .costs td:last-child::before { content: "The catch: "; font-weight: 800; }
@@ -49,4 +57,10 @@ canvas { display: block; width: 100%; aspect-ratio: 3 / 4; border-radius: 10px; 
 .open { display: grid; grid-template-columns: 1fr 1.1fr; gap: 60px; align-items: center; background: #eef2f1; } .open p { margin-top: 18px; max-width: 48ch; } .open a { font-weight: 700; }
 .bytes { display: grid; grid-template-columns: auto 1fr; gap: 26px 50px; } .bytes b { display: block; font-size: clamp(2rem, 3.8vw, 3.4rem); line-height: 1.1; letter-spacing: -.01em; font-variant-numeric: tabular-nums; } .bytes .wide { grid-column: 1 / -1; }
 .waiting > li, .pin.waiting { opacity: 0; } .pin { width: 70px; transform-origin: 50% 100%; }
-@media (max-width: 860px) { .hero { grid-template-columns: minmax(0, 1fr); padding: 26px var(--side) 50px; } .device { justify-self: center; width: min(290px, 80vw); } .how, .rules, .open { grid-template-columns: minmax(0, 1fr); } .paint { height: auto; width: 150%; top: 34%; } .link { margin-top: 50px; } .act .cta { width: 100%; } }
+@media (max-width: 860px) { .hero { grid-template-columns: minmax(0, 1fr) 290px; gap: 36px; } .hero h1 { font-size: 3.2rem; } .how, .rules, .open { grid-template-columns: minmax(0, 1fr); } .link { margin-top: 40px; } .rules { gap: 30px; margin-top: 32px; } }
+@media (max-width: 750px) {
+  .hero { grid-template-columns: minmax(0, 1fr); padding: 20px var(--side) 40px; gap: 32px; } .hero h1 { font-size: clamp(2.6rem, 13vw, 3.4rem); } .pitch { gap: 18px; } .pitch .lead { font-size: 1.13rem; } .act { gap: 12px 24px; } .act .cta { width: 100%; }
+  .device { justify-self: center; width: min(270px, 76vw); } .paint { height: auto; width: 150%; top: 34%; }
+  .how { gap: 44px; } .link { margin-top: 24px; } .apps { gap: 8px; } .apps button { padding: 0 9px; font-size: .94rem; flex: auto; } .apps { width: 100%; } .steps { gap: 28px; } .steps li { grid-template-columns: 48px 1fr; } .steps li::before { font-size: 2.6rem; }
+  .open { gap: 36px; } .bytes { gap: 20px 40px; } .bytes b { font-size: clamp(1.45rem, 7.4vw, 2rem); }
+}
