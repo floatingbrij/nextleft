@@ -54,18 +54,18 @@ export function createDisplay(canvas) {
     const T = n.day ? DAY : NIGHT;
     c.setTransform(k, 0, 0, k, 0, 0); c.fillStyle = T.bg; c.fillRect(0, 0, 240, 320); c.fillStyle = T.panel; c.fillRect(0, 0, 240, 40);
     write('Settings', 14, 27, 19, T.fg);
+    c.fillStyle = T.accent; c.beginPath(); c.roundRect(6, 46 + n.selected * 32, 228, 28, 8); c.fill();
     n.menu.forEach(([label, value], i) => {
-      const y = 46 + i * 32, on = i === n.selected;
-      if (on) { c.fillStyle = T.accent; c.beginPath(); c.roundRect(6, y, 228, 28, 8); c.fill(); }
+      const y = 46 + i * 32, on = i === Math.round(n.selected);
       write(label, 16, y + 19, 14, on ? '#000' : T.fg); write(value, 224, y + 19, 14, on ? '#000' : T.dim, 'right', 400);
     });
     write('tap = next   hold = change', 120, 315, 10, T.dim, 'center', 400);
   }
 
-  /** { turn, dist, unit, street, share, speed, left, view, day } */
+  /** Draws one frame: { turn, dist, unit, street, share, speed, left, view, day } */
   return function draw(n) {
     if (n.fill) { c.setTransform(k, 0, 0, k, 0, 0); c.fillStyle = n.fill; c.fillRect(0, 0, 240, 320); return; }
-    if (n.menu) return menu(n);
+    if (n.menuShare >= 1) return menu(n);
     const T = n.day ? DAY : NIGHT, near = n.turn !== 'arrive' && n.dist <= 60, view = n.view ?? 'combo';
     c.setTransform(k, 0, 0, k, 0, 0);
     const tint = near ? (n.day ? '#ffe7b8' : '#3a2600') : T.panel, ink = near ? T.warn : T.fg;
@@ -84,5 +84,7 @@ export function createDisplay(canvas) {
     c.fillStyle = T.panel; c.fillRect(0, 294, 240, 26); c.fillStyle = T.grid; c.fillRect(0, 294, 240, 1);
     const w = write(String(Math.round(n.speed)), 8, 313, 16, T.fg); write('km/h', 12 + w, 313, 10, T.dim, 'left', 400);
     write(n.status ?? `${n.left} m left`, 136, 313, 14, T.fg, 'center'); c.fillStyle = T.good; c.beginPath(); c.arc(229, 308, 4, 0, 7); c.fill();
+    // The menu grows out of the button below the screen.
+    if (n.menuShare > 0) { c.save(); c.beginPath(); c.arc(120, 350, n.menuShare * 372, 0, 7); c.clip(); menu(n); c.restore(); }
   };
 }
